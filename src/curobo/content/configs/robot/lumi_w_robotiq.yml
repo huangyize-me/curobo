@@ -1,0 +1,152 @@
+##
+## Copyright (c) 2023 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+##
+## NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+## property and proprietary rights in and to this material, related
+## documentation and any modifications thereto. Any use, reproduction,
+## disclosure or distribution of this material and related documentation
+## without an express license agreement from NVIDIA CORPORATION or
+## its affiliates is strictly prohibited.
+##
+
+robot_cfg:
+  kinematics:
+    usd_path: "robot/jaka_lumi_description/lumi_w_robotiq.usd"
+    usd_robot_root: "/robot"
+    isaac_usd_path: ""
+    usd_flip_joints: {}
+    usd_flip_joint_limits: []
+
+    urdf_path: "robot/jaka_lumi_description/urdf/lumi_with_gripper.urdf"
+    asset_root_path: ""
+    
+    base_link: "base_link"
+    ee_link: "tool_frame"
+    link_names: null
+    lock_joints: null
+    extra_links: null
+
+    
+    collision_link_names: 
+      [
+        "link_1", "link_2", "link_3", "link_4", 
+        "link_a1", "link_a2", "link_a3", "link_a4", "link_a5", "link_a6",
+        "robotiq_arg2f_base_link", "left_outer_knuckle", "right_outer_knuckle",
+        "left_inner_knuckle", "right_inner_knuckle",
+        "left_outer_finger", "right_outer_finger",
+        "left_inner_finger", "right_inner_finger",
+        "left_inner_finger_pad", "right_inner_finger_pad"
+      ] # List[str]
+    collision_spheres: spheres/lumi_gripper_v2.yml #
+    collision_sphere_buffer: 0.005 # float or Dict[str, float]
+    extra_collision_spheres: {}
+    self_collision_ignore: 
+      {
+      # 1. 躯干部分 (升降柱与底座、转台)
+      "link_1": ["base_link", "link_2", "wheel_l", "wheel_r"],
+      "link_2": ["link_1", "link_3", "link_a1"],
+      "link_3": ["link_2", "link_4"],
+      "link_4": ["link_3"],
+
+      # 2. 机械臂部分 (相邻关节)
+      "link_a1": ["link_2", "link_a2"],
+      "link_a2": ["link_a1", "link_a3"],
+      "link_a3": ["link_a2", "link_a4"],
+      "link_a4": ["link_a3", "link_a5"],
+      "link_a5": ["link_a4", "link_a6"],
+      "link_a6": ["link_a5", "link_at", "robotiq_arg2f_base_link"],
+
+      # 3. 夹爪部分 (关键：夹爪内部结构非常紧凑)
+      "robotiq_arg2f_base_link": [
+        # arm <-> gripper interface
+        "link_a5", "link_a6", "link_at",
+        # gripper internals
+        "left_outer_knuckle", "left_inner_knuckle",
+        "left_outer_finger", "left_inner_finger", "left_inner_finger_pad",
+        "right_outer_knuckle", "right_inner_knuckle",
+        "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+      # left finger chain (plus cross-finger ignores to avoid false self-collisions during closing)
+      "left_outer_knuckle": [
+        "robotiq_arg2f_base_link",
+        "left_outer_finger", "left_inner_knuckle", "left_inner_finger", "left_inner_finger_pad",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+      "left_inner_knuckle": [
+        "robotiq_arg2f_base_link",
+        "left_outer_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+      "left_outer_finger": [
+        "robotiq_arg2f_base_link",
+        "left_outer_knuckle", "left_inner_knuckle", "left_inner_finger", "left_inner_finger_pad",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+      "left_inner_finger": [
+        "robotiq_arg2f_base_link",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger_pad",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+      "left_inner_finger_pad": [
+        "robotiq_arg2f_base_link",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad"
+      ],
+
+      # right finger chain
+      "right_outer_knuckle": [
+        "robotiq_arg2f_base_link",
+        "right_outer_finger", "right_inner_knuckle", "right_inner_finger", "right_inner_finger_pad",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad"
+      ],
+      "right_inner_knuckle": [
+        "robotiq_arg2f_base_link",
+        "right_outer_knuckle", "right_outer_finger", "right_inner_finger", "right_inner_finger_pad",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad"
+      ],
+      "right_outer_finger": [
+        "robotiq_arg2f_base_link",
+        "right_outer_knuckle", "right_inner_knuckle", "right_inner_finger", "right_inner_finger_pad",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad"
+      ],
+      "right_inner_finger": [
+        "robotiq_arg2f_base_link",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger_pad",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad"
+      ],
+      "right_inner_finger_pad": [
+        "robotiq_arg2f_base_link",
+        "right_outer_knuckle", "right_inner_knuckle", "right_outer_finger", "right_inner_finger",
+        "left_outer_knuckle", "left_inner_knuckle", "left_outer_finger", "left_inner_finger", "left_inner_finger_pad"
+      ],
+      }
+    self_collision_buffer: {} # Dict[str, float]
+
+    use_global_cumul: True
+    mesh_link_names: null # List[str]
+    external_asset_path: null # Use this to add path for externally located assets/robot folder.
+
+    cspace:
+      joint_names: [
+        'l_1', 'l_2',
+        'l_a1', 'l_a2', 'l_a3', 'l_a4', 'l_a5', 'l_a6',
+        'l_3', 'l_4',
+        'finger_joint'
+      ] # List[str]
+      retract_config: [
+        0.2,      # l_1 (keep away from lower limit)
+        0.0,      # l_2
+        -1.5708,  # l_a1 (-90 deg)
+        0.5236,   # l_a2 (30 deg)
+        0.6981,   # l_a3 (40 deg)
+        0.0,      # l_a4
+        0.0,      # l_a5
+        0.0,      # l_a6
+        0.0,      # l_3
+        0.2,      # l_4 (keep away from lower limit)
+        0.2       # finger_joint (keep away from lower limit)
+      ]
+      null_space_weight: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] # List[str]
+      cspace_distance_weight: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] # List[str]
+      max_jerk: 500.0
+      max_acceleration: 15.0

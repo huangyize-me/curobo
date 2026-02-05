@@ -1,0 +1,109 @@
+# The robot description defines the generalized coordinates and how to map those
+# to the underlying URDF dofs.
+
+api_version: 1.0
+
+# Defines the generalized coordinates. Each generalized coordinate is assumed
+# to have an entry in the URDF.
+# Lula will only use these joints to control the robot position.
+cspace:
+    - dummy_base_prismatic_x_joint
+    - dummy_base_prismatic_y_joint
+    - dummy_base_revolute_z_joint
+    - l_1
+    - l_2
+    - l_3
+    - l_a1
+    - l_4
+    - l_a2
+    - l_a3
+    - l_a4
+    - l_a5
+    - l_a6
+    - finger_joint
+default_q: [
+    -0.0226,0.0003,0.0043,0.0,0.0,0.0,0.004,-0.0,-0.0286,-0.029,-0.0017,1e-04,-0.0,0.0
+]
+
+acceleration_limits: [
+   10,10,10,10,10,10,10,10,10,10,10,10,10,10
+]
+
+jerk_limits: [
+   10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000,10000
+]
+
+# Most dimensions of the cspace have a direct corresponding element
+# in the URDF. This list of rules defines how unspecified coordinates
+# should be extracted or how values in the URDF should be overwritten.
+
+cspace_to_urdf_rules:
+    - {name: pw1_1, rule: fixed, value: 0.0}
+    - {name: pw2_1, rule: fixed, value: 0.0}
+    - {name: pw3_1, rule: fixed, value: 0.0}
+    - {name: pw4_1, rule: fixed, value: 0.0}
+    - {name: w_l, rule: fixed, value: -0.0}
+    - {name: w_r, rule: fixed, value: -0.0}
+    - {name: pw1_2, rule: fixed, value: -0.0}
+    - {name: pw2_2, rule: fixed, value: 0.0}
+    - {name: pw3_2, rule: fixed, value: 0.0}
+    - {name: pw4_2, rule: fixed, value: 0.0}
+    - {name: right_outer_knuckle_joint, rule: fixed, value: 0.0}
+    - {name: left_inner_finger_joint, rule: fixed, value: -0.0}
+    - {name: right_inner_finger_joint, rule: fixed, value: 0.0}
+    - {name: left_inner_finger_knuckle_joint, rule: fixed, value: 0.0}
+    - {name: right_inner_finger_knuckle_joint, rule: fixed, value: -0.0}
+
+# Lula uses collision spheres to define the robot geometry in order to avoid
+# collisions with external obstacles.  If no spheres are specified, Lula will
+# not be able to avoid obstacles.
+
+collision_spheres:
+  - base_link:
+    - "center": [-0.043, 0.0, -0.067]
+      "radius": 0.27
+  - link_1:
+    - "center": [-0.0, 0.0, -0.303]
+      "radius": 0.07
+    - "center": [-0.0, 0.0, -0.171]
+      "radius": 0.07
+    - "center": [-0.0, 0.0, -0.04]
+      "radius": 0.07
+  - link_2:
+    - "center": [0.0, 0.0, -0.02]
+      "radius": 0.07
+    - "center": [-0.0, -0.0, 0.142]
+      "radius": 0.07
+    - "center": [-0.0, -0.0, 0.271]
+      "radius": 0.07
+    - "center": [0.158, -0.001, 0.072]
+      "radius": 0.07
+  - link_3:
+    - "center": [-0.0, -0.0, 0.042]
+      "radius": 0.06
+  - link_4:
+    - "center": [-0.042, -0.0, -0.0]
+      "radius": 0.08
+  - link_a1:
+    - "center": [-0.0, -0.0, 0.03]
+      "radius": 0.05
+    - "center": [0.0, 0.029, 0.124]
+      "radius": 0.05
+  - link_a2:
+    - "center": [0.045, 0.003, 0.02]
+      "radius": 0.04
+    - "center": [0.163, 0.009, -0.035]
+      "radius": 0.04
+  - link_a3:
+    - "center": [0.093, 0.011, 0.021]
+      "radius": 0.04
+    - "center": [-0.0, 0.0, 0.018]
+      "radius": 0.04
+  - link_a4:
+    - "center": [-0.007, -0.025, 0.058]
+      "radius": 0.04
+  - link_a5:
+    - "center": [-0.114, 0.013, 0.016]
+      "radius": 0.04
+    - "center": [-0.021, 0.002, 0.044]
+      "radius": 0.04
